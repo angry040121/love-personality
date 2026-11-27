@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>测你的恋爱人格</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f8f0ee; --paper:#fdf8f7; --card:#ffffff;
+  --ink:#342a2a; --soft:#6b5d5d; --faint:#a89797;
+  --rose:#d98a8a; --rose-deep:#b96060; --rose-soft:#f7e6e6;
+  --apricot:#d9a45f; --apricot-soft:#f7ecdc;
+  --line:#efdfe0; --radius:24px; --shadow:0 12px 34px rgba(150,80,80,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(217,164,95,.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(217,138,138,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--rose-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--apricot-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--apricot);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--rose-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--rose-deep);background:var(--rose-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--rose-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose-deep));padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(185,96,96,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--rose-deep);border:1.5px solid var(--rose);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#f2e4e4;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--apricot),var(--rose));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--apricot);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--rose);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:10px;background:#f3e7e7;color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--rose);background:var(--rose-soft);}
+.opt.selected .badge{background:var(--rose);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:28px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--apricot-soft);border-left:3px solid var(--apricot);border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--rose-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--apricot);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--rose-soft);color:var(--rose-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--apricot);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--apricot);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 70px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#eee3e3;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--apricot),var(--rose));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">恋 爱 模 式 自 我 察 觉</div>
+        <h1>测一测<br>你的<span class="hl">恋爱人格</span></h1>
+        <p class="desc">从主动被动、表达爱意、相处距离、矛盾反应和安全感来源切入，看你在亲密关系里最自然的相处模式。</p>
+        <div class="tag-row">
+          <span class="tag">主动奔赴</span><span class="tag">稳妥守护</span><span class="tag">温柔体贴</span>
+          <span class="tag">独立空间</span><span class="tag">浪漫心动</span><span class="tag">务实经营</span><span class="tag">敏感细腻</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道情境选择题</span></div>
+          <div class="m"><b>7</b><span>类恋爱人格</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试仅供趣味自我参考，不构成专业心理诊断或婚恋建议。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 1 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，看看你的恋爱人格是哪一类。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  pursue:  {label:"主动奔赴"},
+  guard:   {label:"稳妥守护"},
+  care:    {label:"温柔体贴"},
+  space:   {label:"独立空间"},
+  dream:   {label:"浪漫心动"},
+  run:     {label:"务实经营"},
+  sensitive:{label:"敏感细腻"}
+};
+
+const QUESTIONS = [
+  {q:"喜欢上一个人，你的第一反应是？", options:[
+    {t:"主动靠近、找机会多接触", d:"pursue"},
+    {t:"默默观察、先确认对方靠不靠谱", d:"guard"},
+    {t:"对他/她格外细心、多照顾几分", d:"care"},
+    {t:"先稳住自己的生活、不急着投入", d:"space"}
+  ]},
+  {q:"在关系里，你更习惯？", options:[
+    {t:"制造惊喜、保持心动氛围", d:"dream"},
+    {t:"一起把日常和日子安排妥当", d:"run"},
+    {t:"情绪敏锐、容易察觉关系变化", d:"sensitive"},
+    {t:"主动表达、把喜欢说出来", d:"pursue"}
+  ]},
+  {q:"表达爱意，你更偏向？", options:[
+    {t:"稳稳扛事、做对方的依靠", d:"guard"},
+    {t:"轻声细语、照顾对方情绪", d:"care"},
+    {t:"保留自己的空间、不时刻黏着", d:"space"},
+    {t:"用仪式感和小浪漫说在意", d:"dream"}
+  ]},
+  {q:"你需要的相处距离是？", options:[
+    {t:"实在分担、把生活落到实处", d:"run"},
+    {t:"心思细腻、留意对方的小情绪", d:"sensitive"},
+    {t:"热烈直接、常主动找对方", d:"pursue"},
+    {t:"成熟稳重、遇事替对方想好", d:"guard"}
+  ]},
+  {q:"两个人闹别扭时，你通常？", options:[
+    {t:"温柔服软、先安抚彼此感受", d:"care"},
+    {t:"各自冷静、需要一点距离消化", d:"space"},
+    {t:"营造台阶、用浪漫方式和好", d:"dream"},
+    {t:"摊开问题、一起商量怎么解决", d:"run"}
+  ]},
+  {q:"对方让你失望，你会？", options:[
+    {t:"情绪敏感、心里反复琢磨", d:"sensitive"},
+    {t:"主动沟通、把想法说清楚", d:"pursue"},
+    {t:"看对方是否有担当、能不能改", d:"guard"},
+    {t:"体谅对方、先顾及他/她的处境", d:"care"}
+  ]},
+  {q:"你在感情里的安全感主要来自？", options:[
+    {t:"彼此独立、谁也不绑住谁", d:"space"},
+    {t:"被放在心上、常有心动回应", d:"dream"},
+    {t:"说到做到、实际行动有交代", d:"run"},
+    {t:"被用心记得、情绪被照顾到", d:"sensitive"}
+  ]},
+  {q:"突然收到对方准备的惊喜，你？", options:[
+    {t:"很感动、更想加倍对他/她好", d:"pursue"},
+    {t:"踏实记下这份心意、长长久久", d:"guard"},
+    {t:"心疼对方花的心思、回以温柔", d:"care"},
+    {t:"惊喜之余也想保留自己节奏", d:"space"}
+  ]},
+  {q:"你更容易为对方付出什么？", options:[
+    {t:"浪漫心意、记得每一个纪念日", d:"dream"},
+    {t:"时间精力、一起经营共同生活", d:"run"},
+    {t:"情绪共情、接住对方的低落", d:"sensitive"},
+    {t:"热情主动、主动奔到对方身边", d:"pursue"}
+  ]},
+  {q:"面对感情承诺，你的态度是？", options:[
+    {t:"先看人品担当、再谈未来", d:"guard"},
+    {t:"温柔期待、相信日久生情", d:"care"},
+    {t:"不想被承诺捆住、先处着看", d:"space"},
+    {t:"向往郑重浪漫的表白和约定", d:"dream"}
+  ]},
+  {q:"你吃醋时通常表现为？", options:[
+    {t:"直接问出口、不憋在心里", d:"run"},
+    {t:"心里不安、默默观察细节", d:"sensitive"},
+    {t:"主动黏回去、宣示在意", d:"pursue"},
+    {t:"表面不动声色、私下掂量对方", d:"guard"}
+  ]},
+  {q:"独处和陪伴之间，你更倾向？", options:[
+    {t:"体贴回应、把陪伴安排得舒服", d:"care"},
+    {t:"浪漫共处、一起制造回忆", d:"dream"},
+    {t:"一起攒日子、安排现实事务", d:"run"},
+    {t:"敏感多虑、分开久了容易多想", d:"sensitive"}
+  ]},
+  {q:"吵架之后，你习惯？", options:[
+    {t:"主动找台阶、不愿冷战", d:"pursue"},
+    {t:"反思自己、想清楚再沟通", d:"guard"},
+    {t:"先平复情绪、避免说狠话", d:"care"},
+    {t:"暂时抽离、等冷静了再谈", d:"space"}
+  ]},
+  {q:"你照顾恋人的方式更像？", options:[
+    {t:"用浪漫和心动哄对方开心", d:"dream"},
+    {t:"把生活起居和开销打理好", d:"run"},
+    {t:"留意情绪、在低落时陪着", d:"sensitive"},
+    {t:"主动张罗、不让对方费心", d:"pursue"}
+  ]},
+  {q:"一段关系里，你最看重什么？", options:[
+    {t:"稳定可靠、遇事有主心骨", d:"guard"},
+    {t:"温柔懂得、彼此能共情", d:"care"},
+    {t:"自在松弛、相处不被束缚", d:"space"},
+    {t:"心动不减、一直有新鲜感", d:"dream"}
+  ]},
+  {q:"对方情绪低落时，你？", options:[
+    {t:"务实支招、帮他/她解决问题", d:"run"},
+    {t:"细腻察觉、默默陪在身边", d:"sensitive"},
+    {t:"主动靠近、带对方散散心", d:"pursue"},
+    {t:"稳重安抚、给对方依靠感", d:"guard"}
+  ]},
+  {q:"你对纪念日和仪式感的态度？", options:[
+    {t:"记得每一个、用心准备", d:"care"},
+    {t:"看重实在、仪式不必繁琐", d:"run"},
+    {t:"心思敏感、容易被细节打动", d:"sensitive"},
+    {t:"主动策划、给对方惊喜", d:"pursue"}
+  ]},
+  {q:"你希望恋人怎么对你？", options:[
+    {t:"稳重靠谱、遇事一起扛", d:"guard"},
+    {t:"温柔体贴、顾及我的感受", d:"care"},
+    {t:"尊重我的独立和边界", d:"space"},
+    {t:"浪漫用心、把我放在心上", d:"dream"}
+  ]},
+  {q:"感情里你最怕的是？", options:[
+    {t:"光说不做、看不到实际行动", d:"run"},
+    {t:"被关系绑死、失去自我空间", d:"space"},
+    {t:"冷淡疏远、得不到回应", d:"pursue"},
+    {t:"不够成熟、遇事靠不住", d:"guard"}
+  ]},
+  {q:"你主动联系对方的频率？", options:[
+    {t:"常常惦记、想分享就联系", d:"care"},
+    {t:"凭心动感觉、想聊就聊", d:"dream"},
+    {t:"有正事再联系、不必天天黏", d:"space"},
+    {t:"心里有事就反复确认", d:"sensitive"}
+  ]},
+  {q:"你处理恋爱开销的方式？", options:[
+    {t:"主动张罗、不让对方为难", d:"pursue"},
+    {t:"量力承担、做长期打算", d:"guard"},
+    {t:"细心体贴、顾及对方面子", d:"care"},
+    {t:"各有空间、不必算太清", d:"space"}
+  ]},
+  {q:"你表达关心时更像？", options:[
+    {t:"用浪漫惊喜和甜言蜜语", d:"dream"},
+    {t:"把日子一件件安排妥当", d:"run"},
+    {t:"察觉对方没说出口的需要", d:"sensitive"},
+    {t:"热情直接、把关心说出来", d:"pursue"}
+  ]},
+  {q:"面对冷暴力，你会？", options:[
+    {t:"冷静成熟、等情绪过了再谈", d:"guard"},
+    {t:"温柔试探、先软化气氛", d:"care"},
+    {t:"给彼此空间、不追着逼问", d:"space"},
+    {t:"期待对方用浪漫方式破冰", d:"dream"}
+  ]},
+  {q:"你对未来两个人生活的想象？", options:[
+    {t:"一起打拼、把小家经营好", d:"run"},
+    {t:"细腻陪伴、日子有滋有味", d:"sensitive"},
+    {t:"双向奔赴、热情不减当年", d:"pursue"},
+    {t:"安稳长久、细水长流地走", d:"guard"}
+  ]},
+  {q:"你在关系里的底气主要来自？", options:[
+    {t:"自身独立、有自己的世界", d:"space"},
+    {t:"感情里被偏爱、常被心动", d:"dream"},
+    {t:"现实积累、生活有保障", d:"run"},
+    {t:"被懂得、情绪上有共鸣", d:"sensitive"}
+  ]},
+  {q:"对方犯了一个小错，你？", options:[
+    {t:"主动沟通、把事情说开", d:"pursue"},
+    {t:"看态度表现、给对方机会", d:"guard"},
+    {t:"温柔包容、不揪着不放", d:"care"},
+    {t:"先退一步、保留自己想法", d:"space"}
+  ]},
+  {q:"你更容易被哪种相处状态充电？", options:[
+    {t:"浪漫约会、氛围甜蜜", d:"dream"},
+    {t:"踏实协作、一起把事做好", d:"run"},
+    {t:"被人理解、情绪被照顾到", d:"sensitive"},
+    {t:"热闹互动、彼此都很主动", d:"pursue"}
+  ]},
+  {q:"你谈恋爱时的日常状态？", options:[
+    {t:"稳重持家、少情绪化", d:"guard"},
+    {t:"贴心周到、记得对方喜好", d:"care"},
+    {t:"自在随性、不被感情占满", d:"space"},
+    {t:"心思敏感、容易多想", d:"sensitive"}
+  ]},
+  {q:"你对亲密肢体接触的态度？", options:[
+    {t:"自然主动、愿意表达亲近", d:"dream"},
+    {t:"随感情深入、慢慢接受", d:"run"},
+    {t:"需要安全感后才放下防备", d:"sensitive"},
+    {t:"看重真诚、不刻意亲密", d:"guard"}
+  ]},
+  {q:"你更愿意为爱情改变什么？", options:[
+    {t:"主动靠近、调整相处节奏", d:"pursue"},
+    {t:"承担更多、成为更稳的依靠", d:"guard"},
+    {t:"放下锋芒、多体贴对方", d:"care"},
+    {t:"守住自我、不愿丢掉独立", d:"space"}
+  ]},
+  {q:"感情出了问题，你倾向先？", options:[
+    {t:"用浪漫和诚意修复关系", d:"dream"},
+    {t:"理清现实、找可行的解决办法", d:"run"},
+    {t:"觉察自己和对方的情绪", d:"sensitive"},
+    {t:"主动发起对话、不逃避", d:"pursue"}
+  ]},
+  {q:"身边人评价你谈恋爱时？", options:[
+    {t:"可靠稳重、让人放心", d:"guard"},
+    {t:"温柔体贴、很会照顾人", d:"care"},
+    {t:"有主见、不黏人", d:"space"},
+    {t:"浪漫细腻、很有心思", d:"dream"}
+  ]},
+  {q:"你骨子里在爱情里更像？", options:[
+    {t:"务实靠谱、一起过日子", d:"run"},
+    {t:"敏感多思、情绪投入深", d:"sensitive"},
+    {t:"主动靠近、把喜欢说出来", d:"pursue"},
+    {t:"成熟担当、托住对方", d:"guard"}
+  ]},
+  {q:"看到对方示弱，你？", options:[
+    {t:"温柔接住、耐心安抚", d:"care"},
+    {t:"留出空间、让对方自己缓", d:"space"},
+    {t:"心疼不已、想制造惊喜哄好", d:"dream"},
+    {t:"立刻行动、帮对方解决难处", d:"run"}
+  ]},
+  {q:"你安排约会的风格？", options:[
+    {t:"提前规划、稳妥不踩雷", d:"guard"},
+    {t:"体贴安排、顾及对方喜好", d:"care"},
+    {t:"随性出发、不必排太满", d:"space"},
+    {t:"精心设计、主打氛围和惊喜", d:"dream"}
+  ]},
+  {q:"你对彼此社交圈的态度？", options:[
+    {t:"敏感在意、容易有比较心", d:"sensitive"},
+    {t:"主动融入、认识对方朋友", d:"pursue"},
+    {t:"稳重尊重、不过问私事", d:"guard"},
+    {t:"温柔相处、照顾对方面子", d:"care"}
+  ]},
+  {q:"一段感情里你最念对方什么？", options:[
+    {t:"独立懂事、相处不累", d:"space"},
+    {t:"浪漫有心、一直有甜蜜", d:"dream"},
+    {t:"踏实肯干、为生活默默付出", d:"run"},
+    {t:"体贴入微、记得我的情绪", d:"sensitive"}
+  ]},
+  {q:"你情绪上头时会？", options:[
+    {t:"主动说出来、不让对方猜", d:"pursue"},
+    {t:"压住情绪、先顾全大局", d:"guard"},
+    {t:"软下来、不想硬碰硬", d:"care"},
+    {t:"想躲起来、独自消化一下", d:"space"}
+  ]},
+  {q:"你期待的恋爱节奏是？", options:[
+    {t:"浪漫升温、心动不断", d:"dream"},
+    {t:"稳步积累、长期经营", d:"run"},
+    {t:"细腻陪伴、慢慢了解彼此", d:"sensitive"},
+    {t:"热烈直接、喜欢就大胆奔赴", d:"pursue"}
+  ]},
+  {q:"剥去外在表现，你骨子里的恋爱模式？", options:[
+    {t:"稳重守护、做对方的依靠", d:"guard"},
+    {t:"温柔体贴、把对方放在心上", d:"care"},
+    {t:"保持独立、相爱也留有自我", d:"space"},
+    {t:"务实经营、一起把日子过好", d:"run"}
+  ]}
+];
+
+const PERSONAS = {
+  pursue:{
+    name:"主动奔赴型", title:"热烈追爱者", avatar:"赴",
+    traits:["外向主动","热情大方","乐于表达","双向奔赴"],
+    reason:"你在感情里习惯主动靠近、主动表达，喜欢就愿意多走几步，关系里需要明显的回应和互动。和同样热忱、愿意接你心意的人在一起，你会越爱越有干劲。",
+    scenes:["需要主动表达和互动的关系","彼此都很热忱的伴侣","情绪外放、愿意奔赴的相处","开放直接的交往方式"],
+    careers:["主动热情型角色","外向沟通类岗位","愿意付出的恋爱搭档"],
+    hidden:"你的隐藏优势是「主动与感染力」——你不憋着喜欢，敢争取也敢表达，这种热烈会带动关系向前，是你在感情里很亮眼的地方。",
+    egg:"彩蛋：谁主动联系你，你心里就更容易偏向谁。",
+    quote:"“喜欢就要说出来，等出来的多半是遗憾。”",
+    banner:"linear-gradient(160deg,#d98a8a,#b96060)"
+  },
+  guard:{
+    name:"稳妥守护型", title:"可靠依靠者", avatar:"护",
+    traits:["成熟稳重","有担当","值得托付","长久安稳"],
+    reason:"你在关系里更看重靠不靠谱，习惯默默扛事、替对方想好后路，用行动而非情话给安全感。和成熟稳重、愿意长期经营的伴侣在一起，你会觉得踏实安心。",
+    scenes:["需要担当和承诺的关系","成熟稳定型伴侣","细水长流的长久相处","能一起规划未来的对象"],
+    careers:["稳重可靠型角色","责任担当类岗位","顾家踏实的恋爱搭档"],
+    hidden:"你的隐藏优势是「担当与信用」——你少说多做、说到做到，这种经得住时间的稳重，会随相处变成对方最信服的依靠。",
+    egg:"彩蛋：甜言蜜语再多，不如对方把事做扎实。",
+    quote:"“比起心动一时，更想稳稳托住你一世。”",
+    banner:"linear-gradient(160deg,#6a6f8a,#464b63)"
+  },
+  care:{
+    name:"温柔体贴型", title:"细腻共情者", avatar:"柔",
+    traits:["温柔细腻","善解人意","共情力强","含蓄体贴"],
+    reason:"你心思细、待人柔，习惯顾及对方感受，在关系里擅长照顾人、接住情绪。和温柔懂得、能回应你体贴的伴侣在一起，你会被善待，关系里充满暖意。",
+    scenes:["需要情绪照顾的关系","温柔共情型伴侣","细腻贴心的相处氛围","彼此懂得的深度交流"],
+    careers:["温柔体贴型角色","关怀沟通类岗位","细腻包容的恋爱搭档"],
+    hidden:"你的隐藏优势是「情绪理解力」——你能读懂对方没说出口的需要，这种柔软的体贴会让人安心，也最容易被亲近和信任。",
+    egg:"彩蛋：谁记得你情绪低落时的样子，你最容易记很久。",
+    quote:"“被懂得，比被热烈喜欢更让我安心。”",
+    banner:"linear-gradient(160deg,#6f9eb0,#48788a)"
+  },
+  space:{
+    name:"独立空间型", title:"自在同行者", avatar:"由",
+    traits:["独立洒脱","尊重边界","不黏不绑","随性自在"],
+    reason:"你在感情里需要个人空间和自由感，不愿意被关系绑死，也欣赏对方有自己的世界。和尊重彼此边界、相处不拘束的伴侣在一起，你既能做自己，也享受轻松陪伴。",
+    scenes:["需要独立空间的关系","自由洒脱型伴侣","互不捆绑的相处模式","尊重边界的同行对象"],
+    careers:["独立自由型角色","自主创作品类岗位","松弛有主见的恋爱搭档"],
+    hidden:"你的隐藏优势是「独立与边界感」——你不把全部情绪挂在对方身上，这种松弛的距离感会让彼此都活得舒展。",
+    egg:"彩蛋：靠得太近，你反而会下意识想退一步。",
+    quote:"“爱我，也请留我一方天地。”",
+    banner:"linear-gradient(160deg,#5f9e94,#3f756d)"
+  },
+  dream:{
+    name:"浪漫心动型", title:"心动造梦者", avatar:"梦",
+    traits:["浪漫多情","注重仪式","氛围感强","憧憬心动"],
+    reason:"你在感情里向往浪漫和心动，容易被氛围、仪式感和用心的小细节打动，也愿意为爱情制造惊喜。和多情浪漫、懂得情调的伴侣在一起，你的感情始终有甜蜜光泽。",
+    scenes:["需要仪式感和情调的关系","浪漫多情型伴侣","充满心动氛围的相处","追求甜蜜体验的对象"],
+    careers:["浪漫氛围型角色","内容审美类岗位","多情细腻的恋爱搭档"],
+    hidden:"你的隐藏优势是「心动感知力」——你对浪漫和氛围很敏感，也愿意花心思制造惊喜，这种对甜蜜的期待会让感情一直保有新鲜感。",
+    egg:"彩蛋：一个有仪式感的小举动，能让你记好久。",
+    quote:"“心里要有光，日子才谈得上浪漫。”",
+    banner:"linear-gradient(160deg,#9a8fc9,#6f63a0)"
+  },
+  run:{
+    name:"务实经营型", title:"共同经营者", avatar:"实",
+    traits:["务实勤恳","会过日子","顾家可靠","共同经营"],
+    reason:"你在关系里看重能不能一起把日子过好，习惯用实际行动和现实分担表达爱意，不空谈承诺。和勤恳务实、愿意共同经营生活的伴侣在一起，你觉得安稳有底，小家能打理得有声有色。",
+    scenes:["需要现实分担的关系","务实顾家型伴侣","一起经营生活的相处","勤恳踏实的同行对象"],
+    careers:["踏实顾家型角色","生活经营类岗位","现实可靠的恋爱搭档"],
+    hidden:"你的隐藏优势是「务实经营力」——你看重实际行动和生活担当，这种踏实会把感情落到日常的实处，长久来看非常靠谱。",
+    egg:"彩蛋：对方为你做的实在事，比情话更打动你。",
+    quote:"“日子是过出来的，不是说出来的。”",
+    banner:"linear-gradient(160deg,#8a6a4a,#5e4630)"
+  },
+  sensitive:{
+    name:"敏感细腻型", title:"深情体察者", avatar:"敏",
+    traits:["心思灵秀","情绪细腻","观察力强","投入深刻"],
+    reason:"你在感情里情绪投入深、观察力强，容易察觉关系里的细微变化，也很在意被懂得。和耐心温柔、能接住你敏感情绪的伴侣在一起，你会慢慢放下防备，感到被珍视。",
+    scenes:["需要情绪深度的关系","耐心共情型伴侣","细腻走心的相处氛围","重视细节与回应的对象"],
+    careers:["细腻洞察型角色","内容人文类岗位","深情走心的恋爱搭档"],
+    hidden:"你的隐藏优势是「细腻与共情深度」——你能捕捉别人忽略的情绪细节，这种深体察在长久关系里是很珍贵的用心。",
+    egg:"彩蛋：对方一句语气变化，你心里会琢磨半天。",
+    quote:"“敏感不是缺点，是爱得认真的证据。”",
+    banner:"linear-gradient(160deg,#b98fb0,#8a6286)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=(current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第 "+(current+1)+" 题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={}; Object.keys(DIMS).forEach(k=>scores[k]=0);
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 的 恋 爱 人 格</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>人格画像</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>匹配理由</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>相处场景</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>关系角色参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 人格类型仅为趣味联想，不构成真实择偶建议。</p></div>
+      <div class="r-block"><h3>隐藏优势</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
